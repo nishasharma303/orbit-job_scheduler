@@ -6,15 +6,15 @@ erDiagram
     Organization ||--o{ OrganizationMember : has
     Organization ||--o{ Project : contains
     Project ||--o{ Queue : contains
-    RetryPolicy ||--o{ Queue : "applies to"
+    RetryPolicy ||--o{ Queue : applies_to
     Queue ||--o{ Job : contains
-    Job ||--o{ ScheduledJob : "has schedule"
-    Job ||--o{ JobExecution : "has executions"
-    Job ||--o{ JobLog : "has logs"
-    Job ||--o| DeadLetterQueue : "may enter"
+    Job ||--o| ScheduledJob : has_schedule
+    Job ||--o{ JobExecution : has_executions
+    Job ||--o{ JobLog : has_logs
+    Job ||--o| DeadLetterQueue : enters
     Worker ||--o{ JobExecution : executes
     Worker ||--o{ WorkerHeartbeat : sends
-    JobExecution ||--o{ JobLog : "has logs"
+    JobExecution ||--o{ JobLog : generates
 
     User {
         string id PK
@@ -39,7 +39,7 @@ erDiagram
         string id PK
         string userId FK
         string organizationId FK
-        enum role
+        string role
     }
 
     Project {
@@ -57,12 +57,12 @@ erDiagram
         string name
         int priority
         int concurrencyLimit
-        enum status
+        string status
     }
 
     RetryPolicy {
         string id PK
-        enum strategy
+        string strategy
         int maxAttempts
         int baseDelayMs
     }
@@ -71,10 +71,10 @@ erDiagram
         string id PK
         string queueId FK
         string name
-        enum type
-        enum status
+        string type
+        string status
         int priority
-        json payload
+        string payload
         int executionTimeMs
         boolean simulateFailure
         string cronExpression
@@ -107,7 +107,7 @@ erDiagram
     Worker {
         string id PK
         string hostname
-        enum status
+        string status
         int concurrency
         int currentJobs
         datetime startedAt
@@ -131,7 +131,7 @@ erDiagram
 
     DeadLetterQueue {
         string id PK
-        string jobId FK UK
+        string jobId FK
         string reason
         int attempts
     }
